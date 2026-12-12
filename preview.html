@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>PGE preview</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #23252d; font-family: system-ui, sans-serif; }
+    #fake-game { position: fixed; inset: 0; background:
+      radial-gradient(circle at 60% 30%, #3b4a63, #1b2029 70%); }
+    .banner { position: absolute; right: 40px; top: 40px; color: #cfd6ea; font-size: 20px; }
+  </style>
+</head>
+<body>
+  <div id="fake-game"><div class="banner">mock pokerogue.net</div></div>
+
+  <script>
+    document.cookie = "pokerogue_sessionId=PREVIEWTOKEN";
+    var realFetch = window.fetch.bind(window);
+
+    var dex = {};
+    for (var i = 1; i <= 40; i++) {
+      dex[i] = { seenAttr: 0, caughtAttr: 0, natureAttr: 0, seenCount: 0, caughtCount: 0, hatchedCount: 0, ivs: [0,0,0,0,0,0], ribbons: { payload: 0 } };
+    }
+    dex[1] = { seenAttr: 157, caughtAttr: 157, natureAttr: 2, seenCount: 1, caughtCount: 1, hatchedCount: 0, ivs: [15,15,15,15,15,15], ribbons: { payload: 0 } };
+
+    var starters = {};
+    for (var s = 1; s <= 9; s++) {
+      starters[s] = { moveset: null, eggMoves: 0, candyCount: s * 3, friendship: 0, abilityAttr: 1, passiveAttr: 0, valueReduction: 0, classicWinCount: 0, pity: [0,0] };
+    }
+
+    var system = {
+      trainerId: 111, secretId: 222, gender: 1,
+      dexData: dex, starterData: starters,
+      gameStats: { playTime: 3600, battles: 42, classicSessionsPlayed: 3, sessionsWon: 1, ribbonsOwned: 0, dailyRunSessionsPlayed: 2, dailyRunSessionsWon: 0, endlessSessionsPlayed: 1, highestEndlessWave: 55, highestLevel: 88, highestMoney: 123456, highestDamage: 9999, highestHeal: 500 },
+      unlocks: {}, achvUnlocks: {}, voucherUnlocks: {},
+      voucherCounts: { "0": 3, "1": 2, "2": 1, "3": 0 },
+      eggs: [
+        { id: 1, tier: 0, sourceType: 0, hatchWaves: 12, timestamp: 1, variantTier: 0, isShiny: false, species: 25, eggMoveIndex: 0, overrideHiddenAbility: false },
+        { id: 2, tier: 3, sourceType: 0, hatchWaves: 40, timestamp: 1, variantTier: 1, isShiny: true, species: 150, eggMoveIndex: 2, overrideHiddenAbility: false }
+      ],
+      gameVersion: "1.12.2", timestamp: 1, eggPity: [0,0], unlockPity: [0,0], appliedMigrators: {}
+    };
+
+    var session = {
+      seed: "x", playTime: 600, gameMode: 0,
+      party: [{ species: 25, nickname: "Pika", level: 50, exp: 1000, hp: 100, stats: [150,90,70,120,90,150], ivs: [31,31,31,31,31,31], nature: 13, abilityIndex: 0, shiny: true, variant: 1, luck: 2, friendship: 70, status: null, moveset: [{ moveId: 85, ppUsed: 2, ppUp: 0 }] }],
+      enemyParty: [], modifiers: [{ player: true, typeId: "SHINY_CHARM", typePregenArgs: null, args: [], stackCount: 3, className: "Modifier" }],
+      enemyModifiers: [], arena: { biome: 1 }, pokeballCounts: {}, money: 12345, score: 0,
+      waveIndex: 12, battleType: 0, trainer: null, gameVersion: "1.12.2", name: "run", timestamp: 1,
+      challenges: [], mysteryEncounterType: -1, playerFaints: 0
+    };
+
+    window.fetch = async function (url) {
+      var u = String(url);
+      // sprites/icons go to the real network; serve.mjs proxies them
+      if (u.indexOf("/images/") >= 0) return realFetch(url);
+      function mk(body, status) { status = status || 200; return { ok: status < 300, status: status, text: async function () { return body; }, json: async function () { return JSON.parse(body); } }; }
+      if (u.indexOf("/account/info") >= 0) return mk(JSON.stringify({ username: "Preview", lastSessionSlot: 0, discordId: "", googleId: "", hasAdminRole: false }));
+      if (u.indexOf("/savedata/system/get") >= 0) return mk(JSON.stringify(system));
+      if (u.indexOf("/savedata/session/get") >= 0) return mk(JSON.stringify(session));
+      if (u.indexOf("/savedata/system/verify") >= 0) return mk(JSON.stringify({ valid: true, systemData: null }));
+      if (u.indexOf("/savedata/updateall") >= 0) return mk("");
+      return mk("not found", 404);
+    };
+
+    window.addEventListener("load", function () {
+      var iv = setInterval(function () {
+        if (window.PGE) {
+          clearInterval(iv);
+          var tab = (location.hash || "#items").slice(1);
+          PGE.state.tab = tab;
+          PGE.render();
+        }
+      }, 100);
+    });
+  </script>
+  <script src="./pokerogue-online-editor.js"></script>
+</body>
+</html>

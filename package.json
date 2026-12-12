@@ -1,0 +1,23 @@
+{
+  "name": "pokerogue-save-editor",
+  "version": "1.3.1",
+  "private": true,
+  "type": "module",
+  "description": "Single-file live save editor GUI for pokerogue.net — dex, starters, achievements, vouchers, eggs, stats and the active run.",
+  "license": "MIT",
+  "author": "voidfrz",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/voidfrz/pokerogue-save-editor.git"
+  },
+  "homepage": "https://github.com/voidfrz/pokerogue-save-editor#readme",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.mjs",
+    "preview": "node serve.mjs 8123"
+  },
+  "devDependencies": {
+    "jsdom": "^31.2.0",
+    "terser": "^5.51.4"
+  }
+}
